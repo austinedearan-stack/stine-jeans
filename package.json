@@ -1,0 +1,16 @@
+﻿{
+  "name": "stine-jeans",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:migrate": "wrangler d1 migrations apply stine-jeans --local",
+    "db:migrate:remote": "wrangler d1 migrations apply stine-jeans --remote",
+    "seed": "node scripts/seed.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}

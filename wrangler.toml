@@ -1,0 +1,19 @@
+name = "stine-jeans"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+run_worker_first = ["/api/*", "/img/*", "/p/*", "/shop/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stine-jeans"
+database_id = "b6766617-3332-4d34-921e-30c7ca6f3a5f"
+migrations_dir = "migrations"
+
+[vars]
+MPESA_ENV = "sandbox"
+MPESA_TRANSACTION_TYPE = "CustomerPayBillOnline"

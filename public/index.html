@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stine Jeans</title>
+  <meta name="description" content="Jeans with length, waist and hip measurements listed on every pair. Prices in KSh.">
+  <meta name="theme-color" content="#0c111d">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem("stine-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/"><span class="brand-mark">STINE</span><span class="brand-sub">Jeans</span></a>
+      <nav class="main-nav" aria-label="Main"><a href="/shop">Shop all</a></nav>
+      <div class="header-actions">
+        <a class="header-wa" data-wa hidden target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.24-1.37A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.1.82.83-3.03-.2-.31a8.2 8.2 0 1 1 6.95 3.85Z"/></svg><span>WhatsApp</span></a>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <a class="cart-link" href="/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round"/></svg><span>Cart</span><span class="cart-count" data-cart-count hidden>0</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <p class="eyebrow">Stine Jeans</p>
+          <h1>Jeans, <em>measured</em> pair by pair.</h1>
+          <p class="hero-lead">Every listing shows the actual waist, hip and length of that pair.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/shop/jeans">Shop jeans</a>
+            <a class="btn btn-outline" href="#find-size">Find my size</a>
+          </div>
+          <dl class="hero-meta" id="hero-meta" hidden>
+            <div><dt>In stock</dt><dd class="num" data-stat="stock"></dd></div>
+            <div><dt>Price from</dt><dd class="num" data-stat="price"></dd></div>
+            <div><dt>Waist sizes</dt><dd class="num" data-stat="sizes"></dd></div>
+          </dl>
+        </div>
+        <div class="mosaic" id="mosaic">
+          <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="find-size">
+      <div class="wrap">
+        <div class="finder">
+          <div>
+            <h2>Find my size</h2>
+            <form class="finder-form" id="finder-form" novalidate>
+              <label class="field"><span>Waist (in)</span>
+                <input class="input num" type="number" inputmode="decimal" step="0.5" min="20" max="60" name="waist" placeholder="e.g. 31" required>
+              </label>
+              <label class="field"><span>Hip (in), optional</span>
+                <input class="input num" type="number" inputmode="decimal" step="0.5" min="20" max="70" name="hip" placeholder="e.g. 38">
+              </label>
+              <button class="btn btn-indigo" type="submit">Show pairs</button>
+            </form>
+          </div>
+          <div>
+            <h3>In stock by waist size</h3>
+            <div class="size-picks" id="size-picks"></div>
+          </div>
+        </div>
+        <div class="finder-results" id="finder-results" hidden>
+          <div class="section-head">
+            <h3 id="finder-title"></h3>
+            <a class="link-arrow" id="finder-link" href="/shop">Open in shop <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          </div>
+          <div class="product-grid" id="finder-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><h2>Categories</h2></div>
+        <div class="category-list" id="categories"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>New in</h2>
+          <a class="link-arrow" href="/shop">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="product-grid" id="latest"><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <a class="brand" href="/"><span class="brand-mark">STINE</span><span class="brand-sub">Jeans</span></a>
+        <p class="footer-note">Jeans with waist, hip and length listed on every pair.</p>
+      </div>
+      <div>
+        <h3>Shop</h3>
+        <ul><li><a href="/shop">Shop all</a></li></ul>
+        <ul data-footer-categories style="margin-top:8px"></ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul><li><a data-wa hidden target="_blank" rel="noopener">WhatsApp</a></li><li><a data-email hidden></a></li></ul>
+      </div>
+      <div class="footer-base">&copy; <span data-year></span> Stine Jeans. Prices in Kenyan shillings.</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>
