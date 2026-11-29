@@ -1,5 +1,5 @@
 import {
-  api, esc, formatPrice, fmt1, waistIn, hipIn, waistSize, lengthText, getUnit, bindUnitToggle, refreshLengths,
+  api, esc, formatPrice, fmt1, waistIn, hipIn, hipEstimated, waistSize, lengthText, getUnit, bindUnitToggle, refreshLengths,
   getSettings, whatsappLink, productCard, icons, cart, sizeChip, fitTag, washSwatch, stockTag, addAttrs, thumbUrl,
 } from "./common.js";
 
@@ -26,7 +26,7 @@ function gallery(p) {
 function measureRows(p) {
   const rows = [];
   if (p.waist_flat_cm) rows.push(`<tr><th scope="row">Waist</th><td class="num">${fmt1(waistIn(p))} in<small>size ${waistSize(p)}</small></td></tr>`);
-  if (p.hip_flat_cm) rows.push(`<tr><th scope="row">Hip</th><td class="num">${fmt1(hipIn(p))} in</td></tr>`);
+  if (hipIn(p)) rows.push(`<tr><th scope="row">Hip</th><td class="num">${fmt1(hipIn(p))} in${hipEstimated(p) ? "<small>size chart</small>" : ""}</td></tr>`);
   if (p.length_cm) rows.push(`<tr><th scope="row">Length</th><td class="num" data-length="${p.length_cm}">${lengthText(p, getUnit())}</td></tr>`);
   return rows.join("");
 }
@@ -80,7 +80,9 @@ function render(p, settings) {
             </div></div></caption>
           <tbody>${measureRows(p)}</tbody>
         </table>
-        <p class="measure-note">Waist and hip are measured flat and doubled.</p>` : ""}
+        <p class="measure-note">${hipEstimated(p)
+          ? "Waist is measured flat and doubled. Hip is the standard size-chart hip for this waist."
+          : "Waist and hip are measured flat and doubled."}</p>` : ""}
       <div class="order-box" id="order-box">${orderBox(p, wa)}</div>
       ${specs(p)}
       ${p.description ? `<p class="description">${esc(p.description)}</p>` : ""}

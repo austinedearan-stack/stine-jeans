@@ -60,7 +60,7 @@ function itemRow(id) {
         <a class="name" href="/p/${esc(p.slug)}">${esc(p.name)}</a>
         <div class="card-tags">${sizeChip(waistSize(p))}${fitTag(p.fit)}${washSwatch(p.wash)}${gone ? '<span class="stock is-sold">Sold</span>' : ""}</div>
         <div class="card-measure num">
-          ${p.hip_flat_cm ? `<span><b>Hip</b>${fmt1(hipIn(p))} in</span>` : ""}
+          ${hipIn(p) ? `<span><b>Hip</b>${fmt1(hipIn(p))} in</span>` : ""}
           ${p.length_cm ? `<span><b>Length</b>${lengthText(p, getUnit())}</span>` : ""}
         </div>
       </div>

@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&display=swap">
   <link rel="stylesheet" href="/css/site.css">
+  <link rel="stylesheet" href="/css/fx.css">
 </head>
 <body>
   <header class="site-header">
@@ -33,22 +34,29 @@
     <section class="hero">
       <div class="wrap">
         <div>
-          <p class="eyebrow">Stine Jeans</p>
-          <h1>Jeans, <em>measured</em> pair by pair.</h1>
+          <p class="status-pill" id="hero-status" hidden><span class="ping"></span><span class="num" data-stat="stock"></span><span class="sep">·</span><span class="num" data-stat="price"></span></p>
+          <h1>Jeans, <span class="mark">measured</span> pair by pair.</h1>
           <p class="hero-lead">Every listing shows the actual waist, hip and length of that pair.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/shop/jeans">Shop jeans</a>
             <a class="btn btn-outline" href="#find-size">Find my size</a>
           </div>
-          <dl class="hero-meta" id="hero-meta" hidden>
-            <div><dt>In stock</dt><dd class="num" data-stat="stock"></dd></div>
-            <div><dt>Price from</dt><dd class="num" data-stat="price"></dd></div>
-            <div><dt>Waist sizes</dt><dd class="num" data-stat="sizes"></dd></div>
-          </dl>
         </div>
-        <div class="mosaic" id="mosaic">
-          <span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span>
+        <div id="hero-media"></div>
+      </div>
+    </section>
+    <div class="ticker" id="ticker" hidden></div>
+
+    <section class="section" id="size-section" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Shop by waist size</h2>
+            <p>Every size has its colour.</p>
+          </div>
+          <a class="link-arrow" href="/shop">Shop all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
+        <div class="pick-grid" id="size-cards"></div>
       </div>
     </section>
 
@@ -62,7 +70,7 @@
                 <input class="input num" type="number" inputmode="decimal" step="0.5" min="20" max="60" name="waist" placeholder="e.g. 31" required>
               </label>
               <label class="field"><span>Hip (in), optional</span>
-                <input class="input num" type="number" inputmode="decimal" step="0.5" min="20" max="70" name="hip" placeholder="e.g. 38">
+                <input class="input num" type="number" inputmode="decimal" step="0.5" min="20" max="70" name="hip" placeholder="e.g. 41">
               </label>
               <button class="btn btn-indigo" type="submit">Show pairs</button>
             </form>
@@ -84,18 +92,27 @@
 
     <section class="section">
       <div class="wrap">
-        <div class="section-head"><h2>Categories</h2></div>
-        <div class="category-list" id="categories"></div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="wrap">
         <div class="section-head">
           <h2>New in</h2>
           <a class="link-arrow" href="/shop">View all <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
         <div class="product-grid" id="latest"><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="ask-section" hidden>
+      <div class="wrap">
+        <div class="band cfield">
+          <div>
+            <p class="eyebrow"><span class="ping"></span>WhatsApp</p>
+            <h2>Questions about a pair?</h2>
+            <p>Message us with the pair you are looking at.</p>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary" data-wa hidden target="_blank" rel="noopener">Message us</a>
+            <a class="btn btn-outline" href="/shop">Shop all</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>

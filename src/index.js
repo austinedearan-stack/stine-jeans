@@ -697,7 +697,8 @@ async function categoryPage(request, env, slug) {
 function measureSummary(p) {
   const parts = [];
   if (p.waist_flat_cm) parts.push(`Waist ${((p.waist_flat_cm * 2) / 2.54).toFixed(1)} in`);
-  if (p.hip_flat_cm) parts.push(`Hip ${((p.hip_flat_cm * 2) / 2.54).toFixed(1)} in`);
+  const hip = p.hip_flat_cm ? (p.hip_flat_cm * 2) / 2.54 : p.waist_flat_cm ? (p.waist_flat_cm * 2) / 2.54 + 10 : null;
+  if (hip) parts.push(`Hip ${hip.toFixed(1)} in`);
   if (p.length_cm) parts.push(`Length ${p.length_cm} cm`);
   return parts.join(", ");
 }

@@ -1,4 +1,7 @@
+import { reveal } from "./fx.js";
+
 export const CM_PER_IN = 2.54;
+export const HIP_OVER_WAIST_IN = 10;
 
 export const FITS = ["Bootcut", "Straight", "Skinny", "Slim", "Flare", "Wide leg", "Mom", "Boyfriend", "Relaxed", "Tapered"];
 
@@ -37,8 +40,13 @@ export function waistIn(p) {
   return p.waist_flat_cm ? (p.waist_flat_cm * 2) / CM_PER_IN : null;
 }
 
+export function hipEstimated(p) {
+  return !p.hip_flat_cm && Boolean(p.waist_flat_cm);
+}
+
 export function hipIn(p) {
-  return p.hip_flat_cm ? (p.hip_flat_cm * 2) / CM_PER_IN : null;
+  if (p.hip_flat_cm) return (p.hip_flat_cm * 2) / CM_PER_IN;
+  return p.waist_flat_cm ? waistIn(p) + HIP_OVER_WAIST_IN : null;
 }
 
 export function lengthIn(p) {
@@ -206,7 +214,7 @@ export function productCard(p) {
   ).join("");
   const measures = [
     p.waist_flat_cm ? `<span><b>Waist</b>${fmt1(waistIn(p))} in</span>` : "",
-    p.hip_flat_cm ? `<span><b>Hip</b>${fmt1(hipIn(p))} in</span>` : "",
+    hipIn(p) ? `<span><b>Hip</b>${fmt1(hipIn(p))} in</span>` : "",
     p.length_cm ? `<span><b>Length</b><span data-length="${p.length_cm}">${lengthText(p, getUnit())}</span></span>` : "",
   ].join("");
   const tags = fitTag(p.fit) + washSwatch(p.wash);
@@ -406,4 +414,5 @@ if (document.querySelector(".site-header")) {
   initCart();
   initHoverImages();
   initHeader();
+  reveal();
 }

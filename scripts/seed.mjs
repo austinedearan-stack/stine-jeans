@@ -23,25 +23,25 @@ const DIR = arg("dir", path.join(process.env.USERPROFILE || "", "OneDrive", "Pic
 const PRICE = 750;
 
 const PRODUCTS = [
-  { name: "Bootcut Jeans", brand: "", fit: "Bootcut", wash: "Mid blue", length_cm: 102, waist_flat_cm: 39, hip_flat_cm: 48,
+  { name: "Bootcut Jeans", brand: "", fit: "Bootcut", wash: "Mid blue", length_cm: 102, waist_flat_cm: 39,
     files: ["10BOOTCUT L102 W39 H48 FRONT .jpeg", "10BOOTCUT L102 W39 H48 BACK.jpeg"] },
-  { name: "Bootcut Jeans", brand: "", fit: "Bootcut", wash: "Mid blue", length_cm: 85, waist_flat_cm: 39, hip_flat_cm: 44,
+  { name: "Bootcut Jeans", brand: "", fit: "Bootcut", wash: "Mid blue", length_cm: 85, waist_flat_cm: 39,
     files: ["11BOOTCUT L85 W39 H44 FRONT.jpeg", "11BOOTCUT L85 W39 H44 BACK.jpeg"] },
-  { name: "Aeropostale Jeans", brand: "Aeropostale", wash: "Mid blue", length_cm: 89, waist_flat_cm: 40, hip_flat_cm: 44,
+  { name: "Aeropostale Jeans", brand: "Aeropostale", wash: "Mid blue", length_cm: 89, waist_flat_cm: 40,
     files: ["AEROPOSTEL L89 W40 H44 FRONT .jpeg", "AEROPOSTEL L89 W40 H44.jpeg"] },
-  { name: "Chaps Jeans", brand: "Chaps", wash: "Dark blue", length_cm: 88, waist_flat_cm: 37, hip_flat_cm: 42,
+  { name: "Chaps Jeans", brand: "Chaps", wash: "Dark blue", length_cm: 88, waist_flat_cm: 37,
     files: ["CHAPS L 88 W37 H42 FRONT .jpeg", "CHAPS L 88 W37 H42 FRONT 1 .jpeg"] },
-  { name: "Cruel Girl Jeans", brand: "Cruel Girl", wash: "Light blue", length_cm: 85, waist_flat_cm: 36, hip_flat_cm: 44,
+  { name: "Cruel Girl Jeans", brand: "Cruel Girl", wash: "Light blue", length_cm: 85, waist_flat_cm: 36,
     files: ["CRUELGIRL L85 W36 H44 FRONT .jpeg", "CRUELGIRL L85 W36 H44 BACK.jpeg"] },
-  { name: "Diesel Industry Jeans", brand: "Diesel Industry", length_cm: 95, waist_flat_cm: 38, hip_flat_cm: 40,
+  { name: "Diesel Industry Jeans", brand: "Diesel Industry", length_cm: 95, waist_flat_cm: 38,
     files: ["DIESEL INDUSTRY L95 W38 H40 FRONT.jpeg", "DIESEL INDUSTRY L95 W38 H40 BACK.jpeg"] },
-  { name: "Pfeffinger Jeans", brand: "Pfeffinger", wash: "Light blue", length_cm: 97, waist_flat_cm: 40, hip_flat_cm: 46,
+  { name: "Pfeffinger Jeans", brand: "Pfeffinger", wash: "Light blue", length_cm: 97, waist_flat_cm: 40,
     files: ["PFEFFINGER L97 W40 H46 FONT.jpeg", "PFEFFINGER L97 W40 H46 BACK.jpeg"] },
-  { name: "Staff and Co Jeans", brand: "Staff and Co", wash: "Mid blue", length_cm: 102, waist_flat_cm: 40, hip_flat_cm: 46,
+  { name: "Staff and Co Jeans", brand: "Staff and Co", wash: "Mid blue", length_cm: 102, waist_flat_cm: 40,
     files: ["STAFF AND CO L102 W40 H46 FRONT.jpeg", "STAFF AND CO L102 W40 H46 BACK .jpeg", "STAFF AND COO L102 W40 H46 BACK .jpeg"] },
-  { name: "Volcom Jeans", brand: "Volcom", wash: "Mid blue", length_cm: 96, waist_flat_cm: 36, hip_flat_cm: 48,
+  { name: "Volcom Jeans", brand: "Volcom", wash: "Mid blue", length_cm: 96, waist_flat_cm: 36,
     files: ["volcom L96 W36 H48 FRONT.jpeg", "volcom L96 W36 H48 BACK.jpeg"] },
-  { name: "Z. Cavaricci Jeans", brand: "Z. Cavaricci", wash: "Light blue", length_cm: 85, waist_flat_cm: 40, hip_flat_cm: 48,
+  { name: "Z. Cavaricci Jeans", brand: "Z. Cavaricci", wash: "Light blue", length_cm: 85, waist_flat_cm: 40,
     files: ["Z cavaricci L85 W40 H48 back .jpeg"] },
 ];
 
@@ -78,7 +78,7 @@ async function main() {
   if (!jeans) throw new Error("Jeans category missing. Run the database migration first.");
 
   const existing = await (await fetch(`${BASE}/api/admin/products`, { headers })).json();
-  const key = (p) => `${p.name}|${p.length_cm}|${p.waist_flat_cm}|${p.hip_flat_cm}`;
+  const key = (p) => `${p.name}|${p.length_cm}|${p.waist_flat_cm}`;
   const have = new Set(existing.map(key));
 
   for (const item of [...PRODUCTS].reverse()) {

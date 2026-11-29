@@ -1,6 +1,6 @@
 import {
   esc, formatPrice, fmt1, hipIn, waistSize, sizeChip, sizeHue, fitTag, washSwatch, washHex, stockTag,
-  FITS, WASHES, CM_PER_IN,
+  FITS, WASHES, CM_PER_IN, HIP_OVER_WAIST_IN,
 } from "./common.js";
 
 const app = document.getElementById("app");
@@ -97,7 +97,7 @@ function hipLooksSmall(waistFlat, hipFlat) {
 function issuesOf(p) {
   const issues = [];
   if (!p.images.length) issues.push("No photo");
-  if (!p.waist_flat_cm || !p.hip_flat_cm || !p.length_cm) issues.push("Missing measurements");
+  if (!p.waist_flat_cm || !p.length_cm) issues.push("Missing measurements");
   if (!p.fit) issues.push("No fit");
   if (!p.wash) issues.push("No wash");
   if (hipLooksSmall(p.waist_flat_cm, p.hip_flat_cm)) issues.push("Check hip");
@@ -106,7 +106,7 @@ function issuesOf(p) {
 
 function measureLine(p) {
   const parts = [];
-  if (p.hip_flat_cm) parts.push(`Hip ${fmt1(hipIn(p))} in`);
+  if (hipIn(p)) parts.push(`Hip ${fmt1(hipIn(p))} in`);
   if (p.length_cm) parts.push(`L ${fmt1(p.length_cm)} cm`);
   return parts.join(" · ") || "–";
 }
@@ -712,7 +712,7 @@ async function viewEditor(view, id) {
               <div class="with-suffix"><input class="input num" name="waist_flat_cm" type="number" step="0.1" min="0" inputmode="decimal" value="${val(p.waist_flat_cm)}"><em>cm</em></div>
               <span class="converted num" data-preview="waist"></span>
             </label>
-            <label class="field"><span>Hip (flat)</span>
+            <label class="field"><span>Hip (flat), optional</span>
               <div class="with-suffix"><input class="input num" name="hip_flat_cm" type="number" step="0.1" min="0" inputmode="decimal" value="${val(p.hip_flat_cm)}"><em>cm</em></div>
               <span class="converted num" data-preview="hip"></span>
             </label>
@@ -762,7 +762,7 @@ async function viewEditor(view, id) {
     set("waist", w > 0 ? `${sizeChip(Math.round((w * 2) / CM_PER_IN))} ${fmt1((w * 2) / CM_PER_IN)} in` : "");
     set("hip", h > 0
       ? `Shown as ${fmt1((h * 2) / CM_PER_IN)} in${hipLooksSmall(w, h) ? ` <span class="tag" style="--c:var(--warn)">Under ${MIN_HIP_OVER_WAIST_IN} in over waist, re-measure</span>` : ""}`
-      : "");
+      : w > 0 ? `Size chart: ${fmt1((w * 2) / CM_PER_IN + HIP_OVER_WAIST_IN)} in` : "");
     set("length", l > 0 ? `${fmt1(l / CM_PER_IN)} in` : "");
     set("fit", fitTag(form.fit.value));
     set("wash", form.wash.value && washHex(form.wash.value) ? washSwatch(form.wash.value) : "");
