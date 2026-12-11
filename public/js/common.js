@@ -233,7 +233,7 @@ export function productCard(p) {
         <a class="card-name" href="${href}">${esc(p.name)}</a>
         <span class="card-price num">${formatPrice(p.price)}</span>
       </div>
-      ${tags ? `<div class="card-tags">${tags}</div>` : ""}
+      <div class="card-tags">${tags}</div>
       <div class="card-measure num">${measures}</div>
     </article>`;
 }
@@ -370,13 +370,21 @@ function initCart() {
   syncCart();
 }
 
+function paintBrowserBar() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (meta && bg) meta.content = bg;
+}
+
 function initTheme() {
+  paintBrowserBar();
   const btn = document.querySelector(".theme-toggle");
   if (!btn) return;
   btn.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = next;
     store.set("stine-theme", next);
+    paintBrowserBar();
   });
 }
 

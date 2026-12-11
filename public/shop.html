@@ -55,7 +55,7 @@
               <option value="length-asc">Length: short to long</option>
               <option value="length-desc">Length: long to short</option>
             </select>
-            <button class="btn btn-outline btn-sm filters-toggle" type="button" id="filters-open">Filters</button>
+            <button class="btn btn-outline btn-sm filters-toggle" type="button" id="filters-open" aria-controls="filters" aria-expanded="false">Filters</button>
           </div>
         </div>
       </div>
@@ -110,7 +110,12 @@
           <h3>Brand</h3>
           <div id="f-brand"></div>
         </div>
+
+        <div class="filters-foot">
+          <button class="btn btn-primary" type="button" id="filters-apply">Show pairs</button>
+        </div>
       </aside>
+      <div class="filters-scrim" id="filters-scrim"></div>
 
       <section aria-label="Products">
         <div class="product-grid cols-3" id="grid"><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div><div class="card-skel"></div></div>

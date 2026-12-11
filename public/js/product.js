@@ -65,7 +65,7 @@ function render(p, settings) {
   const hasMeasures = p.waist_flat_cm || p.hip_flat_cm || p.length_cm;
 
   root.innerHTML = `
-    <div>${gallery(p)}</div>
+    <div class="gallery">${gallery(p)}</div>
     <div class="details">
       ${p.brand ? `<p class="eyebrow">${esc(p.brand)}</p>` : ""}
       <h1>${esc(p.name)}</h1>
@@ -107,6 +107,32 @@ function render(p, settings) {
     <a href="/shop/${esc(p.category_slug)}">${esc(p.category_name)}</a><span>/</span><span>${esc(p.name)}</span>`;
 }
 
+function keepInView(thumb) {
+  const strip = thumb?.parentElement;
+  if (!strip) return;
+  const a = thumb.getBoundingClientRect();
+  const b = strip.getBoundingClientRect();
+  strip.scrollBy({
+    left: a.left - b.left - (b.width - a.width) / 2,
+    top: a.top - b.top - (b.height - a.height) / 2,
+    behavior: "smooth",
+  });
+}
+
+function bindSwipe(el, onSwipe) {
+  let start = null;
+  el.addEventListener("touchstart", (e) => {
+    start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  el.addEventListener("touchend", (e) => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx < 0 ? 1 : -1);
+  });
+}
+
 function bindGallery(p) {
   const main = document.getElementById("main-img");
   if (!main) return;
@@ -118,10 +144,12 @@ function bindGallery(p) {
     main.src = `/img/${p.images[index].id}`;
     main.alt = `${p.name}, photo ${index + 1} of ${p.images.length}`;
     thumbs.forEach((t, n) => t.setAttribute("aria-current", String(n === index)));
+    keepInView(thumbs[index]);
     if (count) count.textContent = `${index + 1} / ${p.images.length}`;
   };
   root.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => show(index + Number(b.dataset.step))));
   thumbs.forEach((t) => t.addEventListener("click", () => show(Number(t.dataset.index))));
+  if (p.images.length > 1) bindSwipe(main.parentElement, (dir) => show(index + dir));
 
   const box = document.getElementById("lightbox");
   const boxImg = box.querySelector("img");

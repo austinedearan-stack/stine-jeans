@@ -10,7 +10,7 @@ const ARROWS = {
 export function reveal() {
   if (reduced() || !("IntersectionObserver" in window)) return;
   const targets = document.querySelectorAll(
-    ".section > .wrap > *, .shop-layout > *, .cart-layout > *, .contact-layout > *, .statement.about, .notfound > *"
+    ".section > .wrap > *, .shop-layout > section, .cart-layout > *, .contact-layout > *, .statement.about, .notfound > *"
   );
   if (!targets.length) return;
   document.documentElement.classList.add("fx");

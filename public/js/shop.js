@@ -83,6 +83,7 @@ function render() {
   const active = ["waist", "fit", "wash", "brand"].reduce((n, key) => n + state[key].size, 0) +
     [hMin, hMax, lMin, lMax].filter((v) => v != null).length + (state.sold ? 1 : 0);
   $("filters-open").textContent = active ? `Filters (${active})` : "Filters";
+  $("filters-apply").textContent = `Show ${out.length} ${out.length === 1 ? "pair" : "pairs"}`;
   syncUrl();
 }
 
@@ -178,11 +179,26 @@ async function init() {
     render();
   });
 
-  const filters = $("filters");
-  $("filters-open").addEventListener("click", () => filters.classList.add("open"));
-  $("filters-close").addEventListener("click", () => filters.classList.remove("open"));
-
+  bindDrawer();
   render();
+}
+
+function bindDrawer() {
+  const filters = $("filters");
+  const opener = $("filters-open");
+  const isOpen = () => filters.classList.contains("open");
+  const set = (open) => {
+    if (open === isOpen()) return;
+    filters.classList.toggle("open", open);
+    document.documentElement.classList.toggle("drawer-open", open);
+    opener.setAttribute("aria-expanded", String(open));
+    if (open) filters.scrollTop = 0;
+    (open ? $("filters-close") : opener).focus({ preventScroll: true });
+  };
+  opener.addEventListener("click", () => set(true));
+  for (const id of ["filters-close", "filters-apply", "filters-scrim"]) $(id).addEventListener("click", () => set(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  matchMedia("(min-width: 901px)").addEventListener("change", (e) => { if (e.matches) set(false); });
 }
 
 init();

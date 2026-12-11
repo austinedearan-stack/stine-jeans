@@ -20,7 +20,7 @@ async function devVar(name) {
 
 const BASE = arg("url", "http://localhost:8787").replace(/\/$/, "");
 const DIR = arg("dir", path.join(process.env.USERPROFILE || "", "OneDrive", "Pictures", "jeans"));
-const PRICE = 750;
+const PRICE = 500;
 
 const PRODUCTS = [
   { name: "Bootcut Jeans", brand: "", fit: "Bootcut", wash: "Mid blue", length_cm: 102, waist_flat_cm: 39,
@@ -29,7 +29,7 @@ const PRODUCTS = [
     files: ["11BOOTCUT L85 W39 H44 FRONT.jpeg", "11BOOTCUT L85 W39 H44 BACK.jpeg"] },
   { name: "Aeropostale Jeans", brand: "Aeropostale", wash: "Mid blue", length_cm: 89, waist_flat_cm: 40,
     files: ["AEROPOSTEL L89 W40 H44 FRONT .jpeg", "AEROPOSTEL L89 W40 H44.jpeg"] },
-  { name: "Chaps Jeans", brand: "Chaps", wash: "Dark blue", length_cm: 88, waist_flat_cm: 37,
+  { name: "Chaps Jeans", brand: "Chaps", fit: "Bootcut", wash: "Grey", length_cm: 88, waist_flat_cm: 37,
     files: ["CHAPS L 88 W37 H42 FRONT .jpeg", "CHAPS L 88 W37 H42 FRONT 1 .jpeg"] },
   { name: "Cruel Girl Jeans", brand: "Cruel Girl", wash: "Light blue", length_cm: 85, waist_flat_cm: 36,
     files: ["CRUELGIRL L85 W36 H44 FRONT .jpeg", "CRUELGIRL L85 W36 H44 BACK.jpeg"] },

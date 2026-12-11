@@ -92,7 +92,7 @@
   will-change: transform;
 }
 .stage.dragging .plate { transition: none; }
-.plate img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.plate img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; pointer-events: none; }
 .plate.is-front { box-shadow: 0 0 0 6px var(--plate-ring, #fff), 0 0 0 12px color-mix(in srgb, var(--hero-c) 55%, transparent), 0 30px 44px -14px color-mix(in srgb, var(--hero-c) 80%, #000); }
 .showcase-hint { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
 .showcase-hint svg { width: 16px; height: 16px; }
@@ -129,11 +129,11 @@
 .pick-badge .ping { width: 7px; height: 7px; }
 .pick-title { font-family: var(--font-display, inherit); font-weight: var(--display-weight, 700); font-size: clamp(30px, 3vw, 42px); line-height: 1; letter-spacing: -0.01em; text-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
 .pick-photo { flex: 1; display: grid; place-items: center; min-height: 130px; }
-.pick-photo img { width: min(168px, 70%); aspect-ratio: 1; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 5px rgba(255, 255, 255, .92), 0 24px 30px -14px rgba(0, 0, 0, .6); transition: transform .5s var(--ease); }
+.pick-photo img { width: min(168px, 70%); aspect-ratio: 1; border-radius: 50%; object-fit: cover; object-position: 50% 12%; box-shadow: 0 0 0 5px rgba(255, 255, 255, .92), 0 24px 30px -14px rgba(0, 0, 0, .6); transition: transform .5s var(--ease); }
 .pick-card:hover .pick-photo img { transform: scale(1.06) rotate(-3deg); }
 .pick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pick-list li { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14.5px; font-weight: 600; }
-.pick-list img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+.pick-list img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
 .pick-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-list b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pick-card.is-empty { min-height: 190px; }
@@ -164,6 +164,12 @@
 
 .card-media, .gallery-main, .cart-item .thumb { border-radius: 18px; }
 .card-media { transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
+.card-media::after, .gallery-main::after, .cart-item .thumb::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+}
+.card-media::after { background: linear-gradient(to top, rgba(8, 11, 20, .55), transparent 30%); }
+.cart-item .thumb { position: relative; }
 .card:not(.is-sold):hover .card-media { transform: translateY(-5px); box-shadow: 0 28px 40px -24px color-mix(in srgb, var(--primary-strong, var(--indigo-strong)) 85%, transparent); }
 .card-add { box-shadow: 0 10px 18px -8px rgba(0, 0, 0, .7); transition: transform .2s var(--ease), background-color .15s, color .15s; }
 .card-add:hover { transform: scale(1.1); }
@@ -193,13 +199,30 @@
 }
 
 @media (max-width: 640px) {
-  .pick-grid { grid-template-columns: minmax(0, 1fr); }
-  .pick-card { min-height: 0; }
+  .pick-grid {
+    display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    margin: 0 calc(var(--gutter) * -1); padding: 4px var(--gutter) 28px;
+  }
+  .pick-grid::-webkit-scrollbar { display: none; }
+  .pick-card { flex: 0 0 min(76%, 300px); scroll-snap-align: start; min-height: 0; }
+  .pick-card.is-empty { min-height: 0; }
   .pick-photo { min-height: 0; padding: 6px 0; }
   .plate { width: 31%; }
-  .showcase-info { padding-left: 14px; gap: 8px; }
-  .showcase-info .name { font-size: 14px; max-width: 34vw; }
-  .round-btn { width: 40px; height: 40px; }
+  .showcase-bar .round-btn { display: none; }
+  .showcase-info { padding-left: 16px; gap: 10px; max-width: 100%; }
+  .showcase-info .name { font-size: 15px; }
+}
+
+@media (hover: none) {
+  .card:hover .card-media img + img { opacity: 0; }
+  .card:not(.is-sold):hover .card-media, .card:not(.is-sold):hover .card-media img,
+  .pick-card:hover, .pick-card:hover .pick-photo img,
+  .btn-primary:hover, .btn-secondary:hover, .btn-indigo:hover, .btn-mpesa:hover,
+  .cart-link:hover, .card-add:hover, .round-btn:hover { transform: none; }
+  .card:not(.is-sold):hover .card-media { box-shadow: none; }
+  .ticker:hover .ticker-track { animation-play-state: running; }
+  .btn:active, .cart-link:active, .card-add:active, .round-btn:active { transform: scale(.96); }
 }
 
 @media (prefers-reduced-motion: reduce) {

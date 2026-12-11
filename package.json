@@ -8,6 +8,7 @@
     "db:migrate": "wrangler d1 migrations apply stine-jeans --local",
     "db:migrate:remote": "wrangler d1 migrations apply stine-jeans --remote",
     "seed": "node scripts/seed.mjs",
+    "photos": "node scripts/photos.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
