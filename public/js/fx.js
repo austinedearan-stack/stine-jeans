@@ -4,13 +4,12 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const ARROWS = {
   left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
   right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
-  drag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>',
 };
 
 export function reveal() {
   if (reduced() || !("IntersectionObserver" in window)) return;
   const targets = document.querySelectorAll(
-    ".section > .wrap > *, .shop-layout > section, .cart-layout > *, .contact-layout > *, .statement.about, .notfound > *"
+    ".section > .wrap > *, .shop-layout > section, .cart-layout > *, .notfound > *"
   );
   if (!targets.length) return;
   document.documentElement.classList.add("fx");
@@ -31,115 +30,134 @@ export function reveal() {
   });
 }
 
-export function ticker(root, items) {
-  if (!root || !items.length) return;
-  let list = items.slice();
-  while (list.length < 10) list = list.concat(items);
-  const run = list.map((item) =>
-    `<a href="${esc(item.href)}">${esc(item.text)}${item.price ? ` <b>${esc(item.price)}</b>` : ""}</a><i aria-hidden="true">✳</i>`
-  ).join("");
-  root.innerHTML = `<div class="ticker-track">${run}<span aria-hidden="true" style="display:contents">${run}</span></div>`;
-  root.style.setProperty("--ticker-speed", `${Math.max(30, list.length * 4)}s`);
-  root.hidden = false;
-}
+const HOOK = '<svg class="hang-hook" viewBox="0 0 40 34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M11 13A9.5 9.5 0 1 1 29.5 11C29.5 19 20 18 20 27v6"/></svg>'
+  + '<svg class="hang-arms" viewBox="0 0 100 20" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19 50 2l47 17" vector-effect="non-scaling-stroke"/></svg>';
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export function showcase(root, items) {
-  if (!root || items.length < 3) return false;
-  const list = items.slice(0, 8);
-  const n = list.length;
-  const step = (Math.PI * 2) / n;
-  root.className = "showcase";
-  root.removeAttribute("aria-hidden");
+export function rack(root, items) {
+  if (!root || !items.length) return false;
+  const list = items.slice(0, 10);
+  root.className = list.some((item) => item.cut) ? "rack has-cuts" : "rack";
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-label", "Pairs in stock");
   root.innerHTML = `
-    <p class="showcase-hint">${ARROWS.drag} Drag to spin</p>
-    <div class="stage">
-      <div class="stage-disc"></div>
-      ${list.map((item, i) => `<button class="plate" type="button" data-i="${i}" aria-label="${esc(item.name)}"><img src="${esc(item.img)}" alt="" draggable="false"></button>`).join("")}
+    <div class="rack-shelf" aria-hidden="true"><i></i><i></i></div>
+    <div class="rack-rod" aria-hidden="true"></div>
+    <div class="rack-rail">
+      ${list.map((item) => `
+        <a class="hang${item.cut ? " is-cut" : ""}" href="${esc(item.href)}" draggable="false"${item.cut ? ` style="--waist:${clamp(Number(item.cut.waist) || 0.8, 0.45, 1)};--ar:${Number(item.cut.w) || 1} / ${Number(item.cut.h) || 2}"` : ""}>
+          <span class="hang-swing">${HOOK}<span class="hang-bar"></span>${item.cut
+            ? `<span class="hang-jeans"><img src="${esc(item.cut.src)}" alt="" draggable="false"></span>`
+            : `<span class="hang-photo"><img src="${esc(item.img)}" alt="" draggable="false"></span>`}</span>
+          <span class="hang-name">${esc(item.name)}</span>
+          <span class="hang-meta">${item.chip || ""}<span class="num">${esc(item.price)}</span></span>
+        </a>`).join("")}
     </div>
-    <div class="showcase-bar">
-      <button class="round-btn" type="button" data-dir="-1" aria-label="Previous">${ARROWS.left}</button>
-      <div class="showcase-info" aria-live="polite"></div>
-      <button class="round-btn" type="button" data-dir="1" aria-label="Next">${ARROWS.right}</button>
+    <div class="rack-nav">
+      <button class="round-btn" type="button" data-dir="-1" aria-label="Previous pairs">${ARROWS.left}</button>
+      <button class="round-btn" type="button" data-dir="1" aria-label="More pairs">${ARROWS.right}</button>
     </div>`;
 
-  const stage = root.querySelector(".stage");
-  const plates = [...root.querySelectorAll(".plate")];
-  const info = root.querySelector(".showcase-info");
-  let pos = 0;
-  let front = -1;
+  const rail = root.querySelector(".rack-rail");
+  const nav = [...root.querySelectorAll("[data-dir]")];
+  const still = reduced();
+
+  const syncNav = () => {
+    const max = rail.scrollWidth - rail.clientWidth;
+    root.classList.toggle("fits", max < 4);
+    nav[0].disabled = rail.scrollLeft < 4;
+    nav[1].disabled = rail.scrollLeft > max - 4;
+  };
+  nav.forEach((btn) => btn.addEventListener("click", () => {
+    rail.scrollBy({ left: Number(btn.dataset.dir) * rail.clientWidth * 0.7, behavior: still ? "auto" : "smooth" });
+  }));
+  rail.addEventListener("scroll", syncNav, { passive: true });
+  window.addEventListener("resize", syncNav);
+  syncNav();
+
   let drag = null;
-  let hover = false;
-
-  const frontIndex = () => ((Math.round(pos) % n) + n) % n;
-  const layout = () => {
-    const rx = stage.clientWidth * 0.39;
-    const ry = stage.clientHeight * 0.2;
-    plates.forEach((plate, i) => {
-      const a = (i - pos) * step;
-      const depth = (Math.cos(a) + 1) / 2;
-      plate.style.transform = `translate(-50%, -50%) translate(${Math.sin(a) * rx}px, ${Math.cos(a) * ry}px) scale(${0.5 + 0.5 * depth})`;
-      plate.style.zIndex = String(Math.round(depth * 20));
-      plate.style.opacity = String(0.5 + 0.5 * depth);
-    });
-    const now = frontIndex();
-    if (now === front) return;
-    front = now;
-    plates.forEach((plate, i) => plate.classList.toggle("is-front", i === front));
-    const item = list[front];
-    info.classList.remove("swap");
-    info.innerHTML = `<span class="name">${esc(item.name)}</span>${item.chip || ""}<span class="amount num">${esc(item.price)}</span><a class="btn btn-primary btn-sm" href="${esc(item.href)}">View</a>`;
-    void info.offsetWidth;
-    info.classList.add("swap");
-  };
-  const go = (dir) => {
-    pos = Math.round(pos) + dir;
-    layout();
-  };
-
-  root.querySelectorAll("[data-dir]").forEach((btn) => btn.addEventListener("click", () => go(Number(btn.dataset.dir))));
-  stage.addEventListener("pointerdown", (e) => {
-    drag = { x: e.clientX, pos, moved: false, target: e.target.closest(".plate") };
-    stage.setPointerCapture(e.pointerId);
+  let dragged = false;
+  rail.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    drag = { x: e.clientX, left: rail.scrollLeft, moved: false };
   });
-  stage.addEventListener("pointermove", (e) => {
+  window.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 6) drag.moved = true;
-    if (!drag.moved) return;
-    stage.classList.add("dragging");
-    pos = drag.pos - dx / (stage.clientWidth * 0.3);
-    layout();
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    drag.moved = true;
+    rail.classList.add("dragging");
+    rail.scrollLeft = drag.left - dx;
   });
-  const release = () => {
+  window.addEventListener("pointerup", () => {
     if (!drag) return;
-    const { moved, target } = drag;
+    dragged = drag.moved;
     drag = null;
-    stage.classList.remove("dragging");
-    if (moved) {
-      pos = Math.round(pos);
-      layout();
-    } else if (target) {
-      const i = Number(target.dataset.i);
-      if (i === front) {
-        location.href = list[i].href;
-      } else {
-        let delta = (((i - frontIndex()) % n) + n) % n;
-        if (delta > n / 2) delta -= n;
-        pos = Math.round(pos) + delta;
-        layout();
-      }
-    }
-  };
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
-  root.addEventListener("pointerenter", () => { hover = true; });
-  root.addEventListener("pointerleave", () => { hover = false; });
-  root.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") go(-1);
-    if (e.key === "ArrowRight") go(1);
+    rail.classList.remove("dragging");
+    setTimeout(() => { dragged = false; }, 0);
   });
-  window.addEventListener("resize", layout);
-  layout();
-  if (!reduced()) setInterval(() => { if (!hover && !drag && !document.hidden) go(1); }, 3800);
+  rail.addEventListener("click", (e) => { if (dragged) e.preventDefault(); }, true);
+  rail.addEventListener("dragstart", (e) => e.preventDefault());
+
+  if (still || !("IntersectionObserver" in window)) return true;
+
+  const STIFF = 15;
+  const DAMP = 1.5;
+  const swings = [...root.querySelectorAll(".hang-swing")].map((el, i) => ({
+    el,
+    a: (i % 2 ? 1 : -1) * (3.5 + (i % 3) * 1.4),
+    v: 0,
+    phase: i * 1.9,
+    rate: 0.5 + (i % 4) * 0.07,
+    give: 0.8 + (i % 3) * 0.2,
+  }));
+  swings.forEach((s) => { s.el.style.transform = `rotate(${s.a.toFixed(2)}deg)`; });
+
+  rail.addEventListener("pointermove", (e) => {
+    if (drag || e.pointerType !== "mouse") return;
+    const hang = e.target.closest(".hang");
+    if (!hang) return;
+    const s = swings[[...rail.children].indexOf(hang)];
+    if (s) s.v = clamp(s.v - e.movementX * 1.1, -70, 70);
+  });
+
+  let raf = 0;
+  let prev = 0;
+  let clock = 0;
+  let left = rail.scrollLeft;
+  let drift = 0;
+  let seen = false;
+
+  const frame = (now) => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
+    prev = now;
+    clock += dt;
+    const speed = (rail.scrollLeft - left) / dt;
+    left = rail.scrollLeft;
+    drift += (speed - drift) * Math.min(1, dt * 9);
+    const lean = clamp(-drift * 0.007, -9, 9);
+    for (const s of swings) {
+      const rest = lean * s.give + Math.sin(clock * s.rate + s.phase) * 1.3;
+      s.v += (-STIFF * (s.a - rest) - DAMP * s.v) * dt;
+      s.a = clamp(s.a + s.v * dt, -13, 13);
+      s.el.style.transform = `rotate(${s.a.toFixed(2)}deg)`;
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  const run = () => {
+    if (raf || !seen || document.hidden) return;
+    prev = performance.now();
+    left = rail.scrollLeft;
+    raf = requestAnimationFrame(frame);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  new IntersectionObserver(([entry]) => {
+    seen = entry.isIntersecting;
+    if (seen) run(); else stop();
+  }).observe(root);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else run(); });
   return true;
 }

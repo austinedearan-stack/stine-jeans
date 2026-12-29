@@ -1,5 +1,5 @@
 import { api, esc, formatPrice, productCard, getSettings, waistIn, hipIn, waistSize, sizeChip, sizeHue, thumbUrl } from "./common.js";
-import { showcase, ticker } from "./fx.js";
+import { rack } from "./fx.js";
 
 const WAIST_TOLERANCE = 1;
 const HIP_TOLERANCE = 1.5;
@@ -14,19 +14,15 @@ function renderHero(inStock) {
     pill.querySelector('[data-stat="price"]').textContent = `from ${formatPrice(Math.min(...inStock.map((p) => p.price)))}`;
     pill.hidden = false;
   }
-  const shown = showcase($("hero-media"), inStock.filter((p) => p.images.length).map((p) => ({
+  const shown = rack($("hero-media"), inStock.filter((p) => p.images.length).map((p) => ({
     img: thumbUrl(p.images[0]),
+    cut: p.images[0].cut ? { ...p.images[0].cut, src: `/img/${p.images[0].id}?size=cut` } : null,
     name: p.name,
     price: formatPrice(p.price),
     href: `/p/${p.slug}`,
     chip: sizeChip(waistSize(p)),
   })));
   if (!shown) $("hero-media").remove();
-  ticker($("ticker"), inStock.map((p) => ({
-    text: `${p.name}${waistSize(p) ? ` W${waistSize(p)}` : ""}`,
-    price: formatPrice(p.price),
-    href: `/p/${p.slug}`,
-  })));
 }
 
 function bySize(inStock) {
@@ -46,11 +42,12 @@ function renderSizeCards(groups) {
     const cover = items.find((p) => p.images.length)?.images[0];
     return `
       <a class="cfield pick-card" style="--c:var(--f${size % 8})" href="/shop?waist=${size}">
-        <span class="pick-top"><span>Waist</span><span class="pick-badge"><span class="ping"></span>${pairs(items.length)}</span></span>
-        <span class="pick-title num">W${size}</span>
-        ${cover ? `<span class="pick-photo"><img src="${thumbUrl(cover)}" alt="" loading="lazy"></span>` : ""}
+        <span class="pick-head">
+          <span class="pick-id"><span class="pick-label">Waist</span><span class="pick-title num">W${size}</span><span class="pick-badge">${pairs(items.length)}</span></span>
+          ${cover ? `<span class="pick-photo"><img src="${thumbUrl(cover)}" alt="" loading="lazy"></span>` : ""}
+        </span>
         <ul class="pick-list">${items.slice(0, 3).map((p) => `
-          <li>${p.images[0] ? `<img src="${thumbUrl(p.images[0])}" alt="" loading="lazy">` : "<span></span>"}<span>${esc(p.name)}</span><b>${formatPrice(p.price)}</b></li>`).join("")}</ul>
+          <li><span>${esc(p.name)}</span><b>${formatPrice(p.price)}</b></li>`).join("")}</ul>
       </a>`;
   }).join("");
   $("size-section").hidden = false;

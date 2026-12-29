@@ -32,10 +32,11 @@ npm run deploy              publish the Worker and public/ to the live site
 | `public/*.html` | Home, shop, product, cart, 404. Header and footer markup is repeated in each file |
 | `public/js/common.js` | Shared helpers, product card, cart, theme. Imported by every page script |
 | `public/js/home.js`, `shop.js`, `product.js`, `cart.js` | One script per page |
-| `public/js/fx.js` + `public/css/fx.css` | Effects layer: hero showcase, ticker, colour panels, scroll reveal |
+| `public/js/fx.js` + `public/css/fx.css` | Effects layer: the hero clothes rail, colour panels, scroll reveal |
 | `public/css/site.css` | Base styles and all design tokens |
 | `public/admin/`, `public/js/admin.js`, `public/css/admin.css` | Admin at `/admin` |
 | `scripts/seed.mjs`, `scripts/photos.mjs` | Create the first products; replace product photos |
+| `scripts/cutouts.py` | Make the background-free cover photos used on the hero rail (see Cut-outs below) |
 | `scripts/phone-shots.mjs` | Phone-width screenshots for checking a change (see Checking a visual change) |
 
 ## Design
@@ -44,6 +45,10 @@ npm run deploy              publish the Worker and public/ to the live site
 - Dark theme is the default. Check both themes after a visual change.
 - Font is Archivo (Google Fonts). Indigo is the primary colour, copper is the accent, and each waist size has its own hue (`--h0` to `--h7`, `--f0` to `--f7`).
 - `site.css` is the base, `fx.css` is loaded after it and overrides it. Put glow, motion and gradient work in `fx.css`.
+- Glow is kept to the primary button and the highlighted word in the home heading. Shadows elsewhere are plain dark ones.
+- Nothing animates in a loop and no text moves: no tickers, pulsing dots, sweeping lines or auto-advancing carousels. Motion is entrance and hover only. The two exceptions are the pairs swaying on the hero rail and the spinner shown while an M-Pesa payment is pending.
+- The home hero has centred text ("Welcome to Stine Jeans", "Hope you find your pick.") above a full-width clothes rail (`rack()` in `fx.js`): a shelf, a rod and up to 10 in-stock pairs on clip hangers, each linking to its product. The hero is the only centred block; the rest of the site is left aligned.
+- Two buttons side by side each get their own fill colour (copper `btn-primary`, indigo `btn-indigo`, green `btn-wa`, white `btn-light` on a colour panel). Do not pair a filled button with an outlined one. Outlined buttons are for quiet single actions such as Remove, Back and Clear. A pair whose cover photo has a cut-out hangs as the jeans alone, scaled so every waistband is the same width (`--waist-w`), so lengths compare honestly. A pair without one hangs as a cropped photo card. The rail scrolls sideways by swipe, mouse drag or the arrow buttons. Each `.hang-swing` is a small spring pendulum that leans when the rail slides and when the mouse brushes it. The name, size chip and price under each pair stay still. The loop runs only while the rail is on screen and is off under `prefers-reduced-motion`.
 - Product photos are shown in portrait frames. The ratio is the `--photo` variable (3 / 4). Cards, gallery, thumbnails, cart and toast all use it.
 - Respect `prefers-reduced-motion`; both stylesheets already have a block for it.
 - Breakpoints: 1080px, 900px, 640px.
@@ -72,6 +77,22 @@ Source photos are outside the repo, in `%USERPROFILE%\OneDrive\Pictures\jeans`:
 - `*.jpeg` in that folder: the first set of photos, named by brand and measurements.
 - `edited\Photos-1-001.zip`: the December 2026 reshoot, camera file names only.
 - `edited\site-ready\full` and `edited\site-ready\thumb`: processed photos named `<product-slug>__<n>.jpg`. `edited\site-ready\sources.txt` maps each one back to its camera file.
+
+### Cut-outs
+
+The hero rail shows each pair's cover photo with the background removed. The cut-out is a WebP with transparency stored beside the photo (`images.cutout`, with `cut_w`, `cut_h` and `cut_waist`, the waistband width as a share of the image width) and served at `/img/<id>?size=cut`. The product API adds `cut` to an image that has one.
+
+`scripts/cutouts.py` makes them. It needs Python with `rembg[cpu]` and `pillow` installed (keep that environment outside the repo and outside OneDrive; the models download to `%USERPROFILE%\.rembg` on first use). With `npm run dev` running:
+
+```
+py scripts/cutouts.py                       every product whose cover has no cut-out yet
+py scripts/cutouts.py --only <slug> --redo  redo one pair
+py scripts/cutouts.py --only <slug> --redo --model isnet-general-use+u2net   two models combined, for a pair that comes out ragged
+py scripts/cutouts.py --only <slug> --clear remove a bad cut-out, the pair goes back to a photo card
+py scripts/cutouts.py --save C:\path\out    also keep the files, to look at them
+```
+
+Add `--url <site>` for the live site; the password comes from the same places as `npm run photos`. Look at every new cut-out before leaving it in: embroidery and pale denim on the grey mat can confuse the model. A new or replaced cover photo has no cut-out until the script is run again.
 
 `npm run photos` uploads everything in `site-ready` to the products with matching slugs, puts the new photos first, then deletes the old ones. Add `-- --dry` to preview and `-- --url <site>` to target the live site. For the live site it reads `ADMIN_PASSWORD` from the environment or `LIVE_ADMIN_PASSWORD` from `.dev.vars`.
 

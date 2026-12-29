@@ -42,7 +42,7 @@ async function route(request, env) {
     return json(await retryPayment(request, env, m[1], await readJson(request)));
   }
   if ((m = path.match(/^\/api\/mpesa\/callback\/([a-f0-9]{32})$/)) && method === "POST") return mpesaCallback(request, env, m[1]);
-  if ((m = path.match(/^\/img\/([a-f0-9]+)$/)) && method === "GET") return serveImage(env, m[1], url.searchParams.get("size") === "thumb");
+  if ((m = path.match(/^\/img\/([a-f0-9]+)$/)) && method === "GET") return serveImage(env, m[1], url.searchParams.get("size"));
   if (path === "/sitemap.xml" && method === "GET") return sitemap(env, url.origin);
   if (path === "/robots.txt" && method === "GET") {
     return new Response(`User-agent: *\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart\n\nSitemap: ${url.origin}/sitemap.xml\n`, {
@@ -93,6 +93,13 @@ async function adminRoute(request, env, path, method) {
     const thumb = await readThumb(await request.formData());
     if (!thumb) throw new HttpError(400, "No thumbnail uploaded");
     await env.DB.prepare("UPDATE images SET thumb = ? WHERE id = ?").bind(thumb, m[1]).run();
+    return json({ ok: true });
+  }
+  if ((m = path.match(/^\/api\/admin\/images\/([a-f0-9]+)\/cutout$/)) && method === "PUT") {
+    return json(await saveCutout(env, m[1], await request.formData()));
+  }
+  if ((m = path.match(/^\/api\/admin\/images\/([a-f0-9]+)\/cutout$/)) && method === "DELETE") {
+    await env.DB.prepare("UPDATE images SET cutout = NULL, cut_w = NULL, cut_h = NULL, cut_waist = NULL WHERE id = ?").bind(m[1]).run();
     return json({ ok: true });
   }
   if ((m = path.match(/^\/api\/admin\/images\/([a-f0-9]+)$/)) && method === "DELETE") {
@@ -150,7 +157,10 @@ function shapeProduct(row, images) {
     ...row,
     in_stock: row.in_stock === 1,
     published: row.published === 1,
-    images: images.map(({ id, width, height, has_thumb }) => ({ id, width, height, thumb: has_thumb === 1 })),
+    images: images.map(({ id, width, height, has_thumb, has_cut, cut_w, cut_h, cut_waist }) => ({
+      id, width, height, thumb: has_thumb === 1,
+      ...(has_cut === 1 ? { cut: { w: cut_w, h: cut_h, waist: cut_waist } } : {}),
+    })),
   };
 }
 
@@ -158,7 +168,8 @@ async function attachImages(env, rows) {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
   const { results } = await env.DB.prepare(
-    `SELECT id, product_id, width, height, thumb IS NOT NULL AS has_thumb FROM images
+    `SELECT id, product_id, width, height, thumb IS NOT NULL AS has_thumb,
+            cutout IS NOT NULL AS has_cut, cut_w, cut_h, cut_waist FROM images
       WHERE product_id IN (${ids.map(() => "?").join(",")})
       ORDER BY position, created_at`
   ).bind(...ids).all();
@@ -296,6 +307,20 @@ async function readThumb(form) {
   return file.arrayBuffer();
 }
 
+async function saveCutout(env, id, form) {
+  const file = form.get("cutout");
+  if (!file || typeof file === "string") throw new HttpError(400, "No cut-out uploaded");
+  if (file.type !== "image/webp" || file.size > MAX_THUMB_BYTES) throw new HttpError(400, "Cut-out must be a WebP under 400 KB");
+  const w = parseInt(form.get("width"), 10);
+  const h = parseInt(form.get("height"), 10);
+  const waist = Math.min(1, Math.max(0.2, parseFloat(form.get("waist")) || 0.8));
+  if (!(w > 0 && h > 0)) throw new HttpError(400, "Cut-out width and height are required");
+  const done = await env.DB.prepare("UPDATE images SET cutout = ?, cut_w = ?, cut_h = ?, cut_waist = ? WHERE id = ?")
+    .bind(await file.arrayBuffer(), w, h, waist, id).run();
+  if (!done.meta.changes) throw new HttpError(404, "Image not found");
+  return { ok: true };
+}
+
 async function reorderImages(env, productId, { ids }) {
   if (!Array.isArray(ids)) throw new HttpError(400, "ids must be an array");
   await env.DB.batch(
@@ -304,8 +329,16 @@ async function reorderImages(env, productId, { ids }) {
   return getProductById(env, productId);
 }
 
-async function serveImage(env, id, wantThumb) {
+async function serveImage(env, id, size) {
   const toBody = (blob) => (blob instanceof ArrayBuffer ? blob : new Uint8Array(blob));
+  const wantThumb = size === "thumb";
+  if (size === "cut") {
+    const cut = await env.DB.prepare("SELECT cutout FROM images WHERE id = ? AND cutout IS NOT NULL").bind(id).first();
+    if (!cut) return new Response("Not found", { status: 404 });
+    return new Response(toBody(cut.cutout), {
+      headers: { "content-type": "image/webp", "cache-control": "public, max-age=86400" },
+    });
+  }
   if (wantThumb) {
     const small = await env.DB.prepare("SELECT thumb FROM images WHERE id = ? AND thumb IS NOT NULL").bind(id).first();
     if (small) {

@@ -45,7 +45,7 @@ function specs(p) {
 function orderBox(p, wa) {
   if (!p.in_stock) return `<button class="btn btn-outline" type="button" disabled>Sold</button>`;
   const inCart = cart.has(p.id);
-  const ask = wa ? `<a class="btn btn-outline" href="${esc(wa)}" target="_blank" rel="noopener">${icons.whatsapp} Ask on WhatsApp</a>` : "";
+  const ask = wa ? `<a class="btn btn-ask" href="${esc(wa)}" target="_blank" rel="noopener">${icons.whatsapp} Ask on WhatsApp</a>` : "";
   return inCart
     ? `<a class="btn btn-indigo" href="/cart">${icons.bag} In your cart. View cart</a>
        <button class="btn btn-outline" type="button" id="cart-remove" data-add="${p.id}">Remove from cart</button>${ask}`

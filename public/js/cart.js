@@ -160,7 +160,7 @@ function renderConfirmation(order) {
       ${wa || mail ? `<p>${contactLine}</p>` : ""}
       <div class="confirm-actions">
         ${wa ? `<a class="btn btn-primary" href="${esc(wa)}" target="_blank" rel="noopener">${icons.whatsapp} ${paid ? "Arrange delivery on WhatsApp" : "Send on WhatsApp"}</a>` : ""}
-        ${mail ? `<a class="btn ${wa ? "btn-outline" : "btn-primary"}" href="${esc(mail)}">${icons.mail} ${paid ? "Email us" : "Send by email"}</a>` : ""}
+        ${mail ? `<a class="btn ${wa ? "btn-indigo" : "btn-primary"}" href="${esc(mail)}">${icons.mail} ${paid ? "Email us" : "Send by email"}</a>` : ""}
         <a class="btn btn-outline" href="/shop">Back to shop</a>
       </div>
       ${itemLines(order)}
